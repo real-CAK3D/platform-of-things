@@ -656,3 +656,10 @@ body {
   color: rgba(255, 180, 100, 0.5);
 }
 
+
+#instructions > .content > p.brand-line {
+  margin-top: -0.5rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+}

@@ -55,7 +55,7 @@ export class Dog {
   private isPetted: boolean = false;
   private pettedTimer: number = 0;
 
-  constructor(name: string = 'Ivy') {
+  constructor(name: string = 'Pup') {
     this.name = name;
     this.mesh = new THREE.Group();
     this.mesh.name = name;

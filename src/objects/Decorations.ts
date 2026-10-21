@@ -3,37 +3,12 @@ import { planets } from '../config/planets';
 import { Terrain } from '../environment/Terrain';
 
 // Skill logos
-import phpLogo from '../assets/php.svg';
 import nodejsLogo from '../assets/nodejs.svg';
 import pythonLogo from '../assets/python.svg';
-import goLogo from '../assets/go.svg';
-import csharpLogo from '../assets/csharp.svg';
-import javaLogo from '../assets/java.svg';
 import typescriptLogo from '../assets/typescript.svg';
-import dartLogo from '../assets/dart.svg';
-import nextjsLogo from '../assets/nextjs.svg';
-import angularLogo from '../assets/angular.svg';
-import reactLogo from '../assets/react.svg';
-import reactNativeLogo from '../assets/react-native.svg';
-import flutterLogo from '../assets/flutter.svg';
-import ionicLogo from '../assets/ionic.svg';
-import laravelLogo from '../assets/laravel.svg';
-import nestjsLogo from '../assets/nestjs.svg';
-import flaskLogo from '../assets/flask.svg';
-import dotnetLogo from '../assets/dotnet.svg';
-import postgresLogo from '../assets/postgres.svg';
-import mysqlLogo from '../assets/mysql.svg';
 import mongodbLogo from '../assets/mongodb.svg';
-import redisLogo from '../assets/redis.svg';
-import awsLogo from '../assets/aws.svg';
-import gcpLogo from '../assets/gcp.svg';
-import digitaloceanLogo from '../assets/digitalocean.svg';
-import k8sLogo from '../assets/k8s.svg';
-import dockerLogo from '../assets/docker.svg';
 import githubLogo from '../assets/github.svg';
-import gitlabLogo from '../assets/gitlab.svg';
-import nginxLogo from '../assets/nginx.svg';
-import terraformLogo from '../assets/terraform.svg';
+import { education, experience, featuredShelves, skillBeds, workshopShelves } from '../config/cak3d';
 
 export class Decorations {
   // ============================================
@@ -2028,6 +2003,88 @@ export class Decorations {
     return tree;
   }
 
+  // Bookshelf with books and a category label (Inkwell + Workshop)
+  private static createBookshelf(category: string, bookCount: number, shelfColor: number): THREE.Group {
+    const shelf = new THREE.Group();
+
+    // Shelf frame (dark wood)
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x3d2817, roughness: 0.8 });
+    const backMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0a, roughness: 0.9 });
+
+    // Back panel
+    const backGeo = new THREE.BoxGeometry(4, 5, 0.1);
+    const back = new THREE.Mesh(backGeo, backMat);
+    back.position.set(0, 2.5, -0.3);
+    shelf.add(back);
+
+    // Side panels
+    const sideGeo = new THREE.BoxGeometry(0.15, 5, 0.7);
+    const leftSide = new THREE.Mesh(sideGeo, frameMat);
+    leftSide.position.set(-2, 2.5, 0);
+    shelf.add(leftSide);
+    const rightSide = new THREE.Mesh(sideGeo, frameMat);
+    rightSide.position.set(2, 2.5, 0);
+    shelf.add(rightSide);
+
+    // Top
+    const topGeo = new THREE.BoxGeometry(4.3, 0.15, 0.7);
+    const top = new THREE.Mesh(topGeo, frameMat);
+    top.position.set(0, 5, 0);
+    shelf.add(top);
+
+    // Shelves (4 levels)
+    const shelfGeo = new THREE.BoxGeometry(3.8, 0.1, 0.6);
+    for (let i = 0; i < 4; i++) {
+      const shelfBoard = new THREE.Mesh(shelfGeo, frameMat);
+      shelfBoard.position.set(0, 0.5 + i * 1.2, 0);
+      shelf.add(shelfBoard);
+
+      // Books on each shelf
+      const booksOnShelf = Math.min(bookCount - i * 4, 4);
+      for (let b = 0; b < booksOnShelf && b < 6; b++) {
+        const bookHeight = 0.7 + Math.random() * 0.3;
+        const bookWidth = 0.15 + Math.random() * 0.1;
+        const bookGeo = new THREE.BoxGeometry(bookWidth, bookHeight, 0.4);
+        const bookColors = [0x8b0000, 0x00008b, 0x006400, 0x4b0082, 0x8b4513, 0x2f4f4f, shelfColor];
+        const bookMat = new THREE.MeshStandardMaterial({
+          color: bookColors[Math.floor(Math.random() * bookColors.length)],
+          roughness: 0.7
+        });
+        const book = new THREE.Mesh(bookGeo, bookMat);
+        book.position.set(-1.5 + b * 0.55 + Math.random() * 0.1, 0.55 + i * 1.2 + bookHeight / 2, 0.05);
+        book.rotation.z = (Math.random() - 0.5) * 0.1;
+        shelf.add(book);
+      }
+    }
+
+    // Category label
+    const labelCanvas = document.createElement('canvas');
+    labelCanvas.width = 256;
+    labelCanvas.height = 64;
+    const ctx = labelCanvas.getContext('2d')!;
+    ctx.fillStyle = '#2a1a0a';
+    ctx.fillRect(0, 0, 256, 64);
+    ctx.fillStyle = '#d4af37';
+    let fontSize = 28;
+    ctx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
+    while (ctx.measureText(category).width > 236 && fontSize > 14) {
+      fontSize -= 2;
+      ctx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(category, 128, 32);
+
+    const labelTexture = new THREE.CanvasTexture(labelCanvas);
+    const labelMat = new THREE.MeshBasicMaterial({ map: labelTexture });
+    const labelGeo = new THREE.PlaneGeometry(2.5, 0.6);
+    const label = new THREE.Mesh(labelGeo, labelMat);
+    label.position.set(0, 5.4, 0.8); // Brought forward for easier reading
+    shelf.add(label);
+
+    return shelf;
+  }
+
   public static create(planetId: string): THREE.Object3D[] {
     const objects: THREE.Object3D[] = [];
     const config = planets[planetId];
@@ -2123,135 +2180,89 @@ export class Decorations {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, 1024, 512);
 
+      // Wrap text into a fixed width, returning the lines
+      const wrapLines = (text: string, maxWidth: number): string[] => {
+        const words = text.split(' ');
+        const lines: string[] = [];
+        let line = '';
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      };
+
       // Title
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 48px "Segoe UI", sans-serif';
+      ctx.font = 'bold 44px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Qualifications', 512, 50);
+      ctx.fillText('Education & Experience', 512, 50);
 
       // Divider line
       ctx.strokeStyle = '#4a4a6a';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(50, 75);
-      ctx.lineTo(974, 75);
+      ctx.moveTo(50, 70);
+      ctx.lineTo(974, 70);
       ctx.stroke();
 
-      // === Bachelors Section (Top) ===
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#6b4c9a';
-      ctx.font = 'bold 28px "Segoe UI", sans-serif';
-      ctx.fillText('Bachelors', 50, 115);
-
-      // Bachelors card
+      // === Education card (Top) ===
       ctx.fillStyle = '#2d1f4e';
-      ctx.fillRect(50, 130, 924, 80);
+      ctx.fillRect(50, 85, 924, 80);
       ctx.fillStyle = '#6b4c9a';
-      ctx.fillRect(50, 130, 6, 80);
+      ctx.fillRect(50, 85, 6, 80);
 
-      // University logo area
-      ctx.fillStyle = '#3d2f5e';
-      ctx.fillRect(70, 140, 60, 60);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 22px "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('OU', 100, 178);
-
-      // Degree details
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 24px "Segoe UI", sans-serif';
-      ctx.fillText('BSc Computing + IT', 150, 165);
-      ctx.font = '18px "Segoe UI", sans-serif';
+      ctx.font = 'bold 26px "Segoe UI", sans-serif';
+      ctx.fillText(education.title, 75, 117);
+      ctx.font = '17px "Segoe UI", sans-serif';
       ctx.fillStyle = '#cccccc';
-      ctx.fillText('The Open University (Expected 2027)', 150, 190);
+      ctx.fillText(education.detail, 75, 147);
 
-      // Status badge
       ctx.fillStyle = '#ffa500';
       ctx.font = 'bold 18px "Segoe UI", sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText('IN PROGRESS', 959, 160);
+      ctx.fillText(education.extra.toUpperCase(), 959, 117);
 
-      // Progress bar
-      ctx.fillStyle = '#1a1a2e';
-      ctx.fillRect(700, 175, 260, 16);
-      ctx.fillStyle = '#9966cc';
-      ctx.fillRect(700, 175, 156, 16); // 60% progress
-      ctx.strokeStyle = '#6b4c9a';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(700, 175, 260, 16);
+      // === Experience cards (2 columns) ===
+      const cardW = 450;
+      const cardH = 92;
+      const cardGap = 13;
+      experience.forEach((exp, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const x = 50 + col * (cardW + 24);
+        const y = 185 + row * (cardH + cardGap);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 14px "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('60%', 830, 188);
+        ctx.fillStyle = '#232f3e';
+        ctx.fillRect(x, y, cardW, cardH);
+        ctx.fillStyle = '#ff9900';
+        ctx.fillRect(x, y, 6, cardH);
 
-      // === AWS Certifications (Left side) ===
-      ctx.fillStyle = '#ff9900';
-      ctx.font = 'bold 28px "Segoe UI", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('AWS Certifications', 50, 260);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px "Segoe UI", sans-serif';
+        ctx.fillText(exp.title, x + 20, y + 28);
 
-      // AWS Cert 1 - Developer Associate
-      ctx.fillStyle = '#232f3e';
-      ctx.fillRect(50, 275, 450, 55);
-      ctx.fillStyle = '#ff9900';
-      ctx.fillRect(50, 275, 6, 55);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px "Segoe UI", sans-serif';
-      ctx.fillText('Certified Developer - Associate', 70, 300);
-      ctx.font = '14px "Segoe UI", sans-serif';
-      ctx.fillStyle = '#aaaaaa';
-      ctx.fillText('Issued Aug 2025 · Expires Aug 2028', 70, 320);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ff9900';
+        ctx.font = 'bold 15px "Segoe UI", sans-serif';
+        ctx.fillText(exp.years.toUpperCase(), x + cardW - 15, y + 28);
 
-      // AWS Cert 2 - AI Practitioner
-      ctx.fillStyle = '#232f3e';
-      ctx.fillRect(50, 340, 450, 55);
-      ctx.fillStyle = '#ff9900';
-      ctx.fillRect(50, 340, 6, 55);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px "Segoe UI", sans-serif';
-      ctx.fillText('Certified AI Practitioner', 70, 365);
-      ctx.font = '14px "Segoe UI", sans-serif';
-      ctx.fillStyle = '#aaaaaa';
-      ctx.fillText('Issued Apr 2025 · Expires Apr 2028', 70, 385);
-
-      // AWS Cert 3 - Cloud Practitioner
-      ctx.fillStyle = '#232f3e';
-      ctx.fillRect(50, 405, 450, 55);
-      ctx.fillStyle = '#ff9900';
-      ctx.fillRect(50, 405, 6, 55);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px "Segoe UI", sans-serif';
-      ctx.fillText('Certified Cloud Practitioner', 70, 430);
-      ctx.font = '14px "Segoe UI", sans-serif';
-      ctx.fillStyle = '#aaaaaa';
-      ctx.fillText('Issued Jun 2024 · Expires Aug 2028', 70, 450);
-
-      // === BCS Certifications (Right side) ===
-      ctx.fillStyle = '#1e4d8c';
-      ctx.font = 'bold 28px "Segoe UI", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('BCS Certifications', 524, 260);
-
-      // BCS Cert 1 - Software Development
-      ctx.fillStyle = '#0a2351';
-      ctx.fillRect(524, 275, 450, 55);
-      ctx.fillStyle = '#1e4d8c';
-      ctx.fillRect(524, 275, 6, 55);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 16px "Segoe UI", sans-serif';
-      ctx.fillText('Level 3 Certificate in Software', 544, 297);
-      ctx.fillText('Development Context & Methodologies', 544, 317);
-
-      // BCS Cert 2 - Programming
-      ctx.fillStyle = '#0a2351';
-      ctx.fillRect(524, 340, 450, 55);
-      ctx.fillStyle = '#1e4d8c';
-      ctx.fillRect(524, 340, 6, 55);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px "Segoe UI", sans-serif';
-      ctx.fillText('Level 3 Certificate in Programming', 544, 375);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#aaaaaa';
+        ctx.font = '15px "Segoe UI", sans-serif';
+        wrapLines(exp.text, cardW - 40).slice(0, 3).forEach((line, li) => {
+          ctx.fillText(line, x + 20, y + 52 + li * 19);
+        });
+      });
 
       const screenTexture = new THREE.CanvasTexture(screenCanvas);
       const screenMat = new THREE.MeshBasicMaterial({ map: screenTexture });
@@ -3564,7 +3575,7 @@ export class Decorations {
       deskSetup.rotation.y = Math.PI;
       objects.push(deskSetup);
 
-      // Add Ivy's pet bed next to the desk
+      // Add the dog's pet bed next to the desk
       const petBed = this.createPetBed();
       petBed.position.set(bedX, Terrain.getTerrainHeight(bedX, bedZ), bedZ);
       objects.push(petBed);
@@ -3773,7 +3784,7 @@ export class Decorations {
       ];
 
       for (const pos of fireflyClusterPositions) {
-        const clusterFireflies = this.createFireflyCluster(pos.x, pos.z, 15 + Math.random() * 10);
+        const clusterFireflies = this.createFireflyCluster(pos.x, pos.z, 15 + Math.floor(Math.random() * 10));
         objects.push(clusterFireflies);
       }
 
@@ -4333,37 +4344,12 @@ export class Decorations {
 
         // Skill logos mapping
         const skillLogos: Record<string, string> = {
-          'PHP': phpLogo,
           'Node.js': nodejsLogo,
           'Python': pythonLogo,
-          'Go': goLogo,
-          'C#': csharpLogo,
-          'Java': javaLogo,
           'TypeScript': typescriptLogo,
-          'Dart': dartLogo,
-          'Next.js': nextjsLogo,
-          'Angular': angularLogo,
-          'React': reactLogo,
-          'React Native': reactNativeLogo,
-          'Flutter': flutterLogo,
-          'Ionic': ionicLogo,
-          'Laravel': laravelLogo,
-          'NestJS': nestjsLogo,
-          'Flask': flaskLogo,
-          '.NET': dotnetLogo,
-          'Postgres': postgresLogo,
-          'MySQL': mysqlLogo,
           'MongoDB': mongodbLogo,
-          'Redis': redisLogo,
-          'AWS': awsLogo,
-          'GCP': gcpLogo,
-          'DigitalOcean': digitaloceanLogo,
-          'K8s': k8sLogo,
-          'Docker': dockerLogo,
+          'GitHub': githubLogo,
           'GitHub Actions': githubLogo,
-          'GitLab CI': gitlabLogo,
-          'NGINX': nginxLogo,
-          'Terraform': terraformLogo,
         };
 
         // Floating skill icons above the bed
@@ -4410,7 +4396,12 @@ export class Decorations {
 
             // Skill name
             labelCtx.fillStyle = '#333333';
-            labelCtx.font = 'bold 36px Arial';
+            let fontSize = 36;
+            labelCtx.font = `bold ${fontSize}px Arial`;
+            while (labelCtx.measureText(skill).width > 220 && fontSize > 16) {
+              fontSize -= 2;
+              labelCtx.font = `bold ${fontSize}px Arial`;
+            }
             labelCtx.textAlign = 'center';
             labelCtx.textBaseline = 'middle';
             labelCtx.fillText(skill, 128, 64);
@@ -4444,65 +4435,21 @@ export class Decorations {
       const colSpacing = 32;  // horizontal spacing between columns
       const rowSpacing = 14;  // vertical spacing between rows
 
-      // Row 1 (closest to player)
-      objects.push(createFlowerBed(
-        -colSpacing / 2, -rowSpacing * 1.5,
-        bedWidth, bedDepth,
-        'Languages',
-        ['PHP', 'Node.js', 'Python', 'Java', 'Go', 'C#', 'TypeScript', 'Dart'],
-        colors.languages
-      ));
-
-      objects.push(createFlowerBed(
-        colSpacing / 2, -rowSpacing * 1.5,
-        bedWidth, bedDepth,
-        'Frontend',
-        ['React', 'Angular', 'Next.js'],
-        colors.frameworks
-      ));
-
-      // Row 2
-      objects.push(createFlowerBed(
-        -colSpacing / 2, -rowSpacing * 0.5,
-        bedWidth, bedDepth,
-        'Backend',
-        ['Laravel', 'NestJS', 'Flask', '.NET'],
-        colors.frameworks
-      ));
-
-      objects.push(createFlowerBed(
-        colSpacing / 2, -rowSpacing * 0.5,
-        bedWidth, bedDepth,
-        'Mobile',
-        ['Flutter', 'Ionic', 'React Native'],
-        colors.mobile
-      ));
-
-      // Row 3
-      objects.push(createFlowerBed(
-        -colSpacing / 2, rowSpacing * 0.5,
-        bedWidth, bedDepth,
-        'Cloud',
-        ['AWS', 'GCP', 'DigitalOcean'],
-        colors.cloud
-      ));
-
-      objects.push(createFlowerBed(
-        colSpacing / 2, rowSpacing * 0.5,
-        bedWidth, bedDepth,
-        'Data',
-        ['Postgres', 'MySQL', 'MongoDB', 'Redis'],
-        colors.data
-      ));
-
-      // Row 4 (furthest from player, centered) - wider bed for infra logos
-      objects.push(createFlowerBed(
-        0, rowSpacing * 1.5,
-        bedWidth + 22, bedDepth,
-        'Infrastructure',
-        ['Docker', 'K8s', 'GitHub Actions', 'GitLab CI', 'NGINX', 'Terraform'],
-        colors.infrastructure
-      ));
+      // Seven beds from src/config/cak3d.ts: rows of two, the last one centered and wider
+      const bedColors = [colors.languages, colors.frameworks, colors.mobile, colors.cloud, colors.data, colors.frameworks, colors.infrastructure];
+      skillBeds.slice(0, 7).forEach((bedData, i) => {
+        const isLast = i === 6;
+        const row = Math.floor(i / 2);
+        const x = isLast ? 0 : (i % 2 === 0 ? -colSpacing / 2 : colSpacing / 2);
+        const z = rowSpacing * (row - 1.5);
+        objects.push(createFlowerBed(
+          x, z,
+          isLast ? bedWidth + 22 : bedWidth, bedDepth,
+          bedData.category,
+          bedData.skills,
+          bedColors[i]
+        ));
+      });
 
       // Central gazebo/focal point (small)
       const gazebo = new THREE.Group();
@@ -4672,90 +4619,9 @@ export class Decorations {
 
     // Articles/Inkwell planet - Library Gallery
     if (planetId === 'articles') {
-      // Helper to create a bookshelf with books
-      const createBookshelf = (category: string, bookCount: number, shelfColor: number) => {
-        const shelf = new THREE.Group();
 
-        // Shelf frame (dark wood)
-        const frameMat = new THREE.MeshStandardMaterial({ color: 0x3d2817, roughness: 0.8 });
-        const backMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0a, roughness: 0.9 });
-
-        // Back panel
-        const backGeo = new THREE.BoxGeometry(4, 5, 0.1);
-        const back = new THREE.Mesh(backGeo, backMat);
-        back.position.set(0, 2.5, -0.3);
-        shelf.add(back);
-
-        // Side panels
-        const sideGeo = new THREE.BoxGeometry(0.15, 5, 0.7);
-        const leftSide = new THREE.Mesh(sideGeo, frameMat);
-        leftSide.position.set(-2, 2.5, 0);
-        shelf.add(leftSide);
-        const rightSide = new THREE.Mesh(sideGeo, frameMat);
-        rightSide.position.set(2, 2.5, 0);
-        shelf.add(rightSide);
-
-        // Top
-        const topGeo = new THREE.BoxGeometry(4.3, 0.15, 0.7);
-        const top = new THREE.Mesh(topGeo, frameMat);
-        top.position.set(0, 5, 0);
-        shelf.add(top);
-
-        // Shelves (4 levels)
-        const shelfGeo = new THREE.BoxGeometry(3.8, 0.1, 0.6);
-        for (let i = 0; i < 4; i++) {
-          const shelfBoard = new THREE.Mesh(shelfGeo, frameMat);
-          shelfBoard.position.set(0, 0.5 + i * 1.2, 0);
-          shelf.add(shelfBoard);
-
-          // Books on each shelf
-          const booksOnShelf = Math.min(bookCount - i * 4, 4);
-          for (let b = 0; b < booksOnShelf && b < 6; b++) {
-            const bookHeight = 0.7 + Math.random() * 0.3;
-            const bookWidth = 0.15 + Math.random() * 0.1;
-            const bookGeo = new THREE.BoxGeometry(bookWidth, bookHeight, 0.4);
-            const bookColors = [0x8b0000, 0x00008b, 0x006400, 0x4b0082, 0x8b4513, 0x2f4f4f, shelfColor];
-            const bookMat = new THREE.MeshStandardMaterial({
-              color: bookColors[Math.floor(Math.random() * bookColors.length)],
-              roughness: 0.7
-            });
-            const book = new THREE.Mesh(bookGeo, bookMat);
-            book.position.set(-1.5 + b * 0.55 + Math.random() * 0.1, 0.55 + i * 1.2 + bookHeight / 2, 0.05);
-            book.rotation.z = (Math.random() - 0.5) * 0.1;
-            shelf.add(book);
-          }
-        }
-
-        // Category label
-        const labelCanvas = document.createElement('canvas');
-        labelCanvas.width = 256;
-        labelCanvas.height = 64;
-        const ctx = labelCanvas.getContext('2d')!;
-        ctx.fillStyle = '#2a1a0a';
-        ctx.fillRect(0, 0, 256, 64);
-        ctx.fillStyle = '#d4af37';
-        ctx.font = 'bold 28px "Segoe UI", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(category, 128, 32);
-
-        const labelTexture = new THREE.CanvasTexture(labelCanvas);
-        const labelMat = new THREE.MeshBasicMaterial({ map: labelTexture });
-        const labelGeo = new THREE.PlaneGeometry(2.5, 0.6);
-        const label = new THREE.Mesh(labelGeo, labelMat);
-        label.position.set(0, 5.4, 0.8); // Brought forward for easier reading
-        shelf.add(label);
-
-        return shelf;
-      };
-
-      // Categories with book counts and URLs
-      const categories = [
-        { name: 'Projects', count: 12, color: 0x50c878, url: 'https://pot.rexchoppers.com/articles.html#projects' },
-        { name: 'Code/Tech', count: 11, color: 0x4a90d9, url: 'https://pot.rexchoppers.com/articles.html#codetech' },
-        { name: 'Tutorials/Reviews', count: 9, color: 0xcd853f, url: 'https://pot.rexchoppers.com/articles.html#tutorialsreviews' },
-        { name: 'Personal', count: 5, color: 0x9966cc, url: 'https://pot.rexchoppers.com/articles.html#personal' },
-      ];
+      // Featured projects from src/config/cak3d.ts
+      const categories = featuredShelves;
 
       // Offset everything forward from the portal (portal is at z=-18)
       const centerZ = 8; // Push the whole library area forward
@@ -4773,7 +4639,7 @@ export class Decorations {
         const x = Math.cos(angle) * shelfRadius;
         const z = Math.sin(angle) * shelfRadius + centerZ;
 
-        const bookshelf = createBookshelf(cat.name, cat.count, cat.color);
+        const bookshelf = this.createBookshelf(cat.name, cat.count, cat.color);
         bookshelf.position.set(x, Terrain.getTerrainHeight(x, z), z);
         // Face inward toward the desk (add PI to flip)
         bookshelf.rotation.y = Math.atan2(x, z - centerZ) + Math.PI;
@@ -5179,6 +5045,26 @@ export class Decorations {
       objects.push(textConstellation);
 
       return objects;
+    }
+
+    if (planetId === 'projects') {
+      // App shelves from src/config/cak3d.ts, in two arcs left and right of the
+      // portal path (portals sit on the z axis)
+      const shelfRadius = 11;
+      const arc = [-Math.PI / 6, 0, Math.PI / 6];
+      const angles = [...arc, ...arc.map((a) => a + Math.PI)];
+      workshopShelves.slice(0, angles.length).forEach((app, index) => {
+        const angle = angles[index];
+        const x = Math.cos(angle) * shelfRadius;
+        const z = Math.sin(angle) * shelfRadius;
+        const shelf = this.createBookshelf(app.name, app.count, app.color);
+        shelf.position.set(x, Terrain.getTerrainHeight(x, z), z);
+        shelf.rotation.y = Math.atan2(x, z) + Math.PI; // Face the center
+        shelf.userData.isBookshelf = true;
+        shelf.userData.categoryName = app.name;
+        shelf.userData.url = app.url;
+        objects.push(shelf);
+      });
     }
 
     // Other planets get their decorations

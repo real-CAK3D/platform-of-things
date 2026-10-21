@@ -204,7 +204,7 @@ export class PlanetManager {
   private nearestBookshelf: THREE.Object3D | null = null;
 
   public checkBookshelfProximity(): { near: boolean; categoryName?: string; url?: string } {
-    if (this.currentPlanet !== 'articles') {
+    if (this.currentPlanet !== 'articles' && this.currentPlanet !== 'projects') {
       this.nearestBookshelf = null;
       return { near: false };
     }

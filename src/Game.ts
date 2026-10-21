@@ -10,16 +10,7 @@ import { UIManager } from './ui/UIManager';
 import { Dog } from './objects/Dog';
 import { SlideRenderer, SlideContent } from './systems/SlideRenderer';
 
-// Slide images - add your images to src/assets/ and import them here
-import childhoodImage from './assets/childhood.png';
-import javaImage from './assets/java.svg';
-import image2014 from './assets/2014.jpg';
-import image2016 from './assets/2016.png';
-import image2017 from './assets/2017.jpeg';
-import image2019 from './assets/2019.jpg';
-import image2020 from './assets/2020.svg';
-import image2022 from './assets/2022.jpg';
-import image2025 from './assets/2025.jpeg';
+import { links, storySlides } from './config/cak3d';
 
 export class Game {
   private sceneManager: SceneManager;
@@ -62,70 +53,12 @@ export class Game {
   private raycaster: THREE.Raycaster;
   private slides: SlideContent[] = [
     {
-      title: 'My Journey',
+      title: 'My Story',
       text: 'Click the projector to start.',
       layout: 'text-only',
       isIntro: true
     },
-    {
-      title: '1999',
-      text: 'This is where it all started.',
-      image: childhoodImage,
-      layout: 'image-top'
-    },
-    {
-      title: '2012',
-      text: 'Wrote my first lines of code. Java for game mods, plus learning sysadmin along the way.',
-      image: javaImage,
-      layout: 'image-top'
-    },
-    {
-      title: '2014',
-      text: 'Discovered web development. Started building side projects and taking on small client work.',
-      image: image2014,
-      layout: 'image-top'
-    },
-    {
-      title: '2016',
-      text: 'Moved into mobile app development. First internship building a prototype mental health app.',
-      image: image2016,
-      layout: 'image-top'
-    },
-    {
-      title: '2017',
-      text: 'Started a Software Development Apprenticeship at 3PL.',
-      image: image2017,
-      layout: 'image-top'
-    },
-    {
-      title: '2019',
-      text: 'Completed my apprenticeship. Joined Orka Technology Group, later promoted to Senior Software Engineer.',
-      image: image2019,
-      layout: 'image-top'
-    },
-    {
-      title: '2020',
-      text: 'Started a part-time BSc Computing + IT degree at The Open University.',
-      image: image2020,
-      layout: 'image-top'
-    },
-    {
-      title: '2022',
-      text: 'Joined Papertrail as Technical Lead.',
-      image: image2022,
-      layout: 'image-top'
-    },
-    {
-      title: '2025',
-      text: 'Joined LocalStack as Senior Full-Stack Engineer.',
-      image: image2025,
-      layout: 'image-top'
-    },
-    {
-      title: '2026',
-      text: '14 years of programming. 9 years in the industry. To be continued...',
-      layout: 'text-only'
-    },
+    ...storySlides.map((slide): SlideContent => ({ ...slide, layout: 'text-only' })),
   ];
 
   constructor() {
@@ -202,8 +135,8 @@ export class Game {
       this.sceneManager.controls
     );
 
-    // Initialize Ivy the dog
-    this.dog = new Dog('Ivy');
+    // Initialize the companion dog
+    this.dog = new Dog('Pup');
     this.dog.setPosition(3, 0, 3);
     this.sceneManager.scene.add(this.dog.mesh);
 
@@ -295,7 +228,7 @@ export class Game {
 
   private showCredits(): void {
     this.uiManager.hideCreditsPrompt();
-    window.open('https://github.com/rexchoppers/platform-of-things/blob/master/CREDITS.md', '_blank');
+    window.open(links.credits, '_blank');
   }
 
   private hideCredits(): void {
@@ -520,7 +453,7 @@ export class Game {
       this.planetManager.checkPortalCollision();
     }
 
-    // Update Ivy (always follows player)
+    // Update the dog (always follows player)
     this.dog.update(
       delta,
       this.sceneManager.camera.position,

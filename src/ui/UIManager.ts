@@ -1,5 +1,5 @@
 import { PlanetConfig } from '../config/planets';
-import profileImage from '../assets/profile.jpeg';
+import profileImage from '../assets/avatar.svg';
 
 export class UIManager {
   public readonly instructions: HTMLElement;
