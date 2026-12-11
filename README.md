@@ -1,8 +1,10 @@
 # Platform of Things: CAK3D_Creations
 
-The 3D interactive portfolio of ꧁ᙅᗣҜӠᙃ꧂ (CAK3D), built with Three.js. Walk through different worlds to see the Discord bots, DayZ servers, apps, the garage, the trail and the music.
+The 3D interactive portfolio of ꧁ᙅᗣҜӠᙃ꧂ (CAK3D), built with Three.js. Walk through different worlds to see the apps, ESP32 and RF builds, 3D worlds, Discord bots, DayZ servers, the garage, the trail and the music.
 
 - Site: [real-cak3d.github.io](https://real-cak3d.github.io/)
+- App hub (all builds): [cak3dcreations.vercel.app](https://cak3dcreations.vercel.app)
+- Live: [real-cak3d.github.io/platform-of-things](https://real-cak3d.github.io/platform-of-things/)
 - GitHub: [github.com/real-CAK3D](https://github.com/real-CAK3D)
 - Discord: [discord.gg/mahQZmTZxJ](https://discord.gg/mahQZmTZxJ)
 
@@ -17,11 +19,11 @@ Platform of Things is a first-person exploration experience where each section o
 | World | Name | Section | Description |
 |-------|------|---------|-------------|
 | Home | Hearth | Welcome | Central hub with portals to all other worlds |
-| Story | Chronicle | My Story | A cinema-style space showcasing CAK3D's story: bots, servers, garage, trail, music |
-| Skills | Grove | Skills | Tools and languages displayed as flower beds with aurora effects |
+| Story | Chronicle | My Story | A cinema-style space showcasing CAK3D's story: bots, servers, the app hub, RF builds, 3D worlds, garage, trail, music |
+| Skills | Grove | Skills | Languages, platforms, services, hardware and tools displayed as flower beds with aurora effects |
 | Education | Haven | Education & Experience | Stage with education and years of experience |
-| Articles | Inkwell | Featured Projects | Library whose shelves open CAK3DBot, ZBot, Sullivan Connect and the DayZ servers |
-| Projects | Workshop | Apps | Shelves that open CAK3D's apps and sites |
+| Articles | Inkwell | Featured Projects | Library whose shelves open CAK3DBot, ZBot, the Sullivan Connect app and the DayZ servers |
+| Projects | Workshop | Apps | Ten shelves that open CAK3D's live apps (Flocked Up, Flying Flocks, CAK3Dmap, Shelf & Stock, ...) and the app hub |
 
 ## Features
 

@@ -5048,10 +5048,12 @@ export class Decorations {
     }
 
     if (planetId === 'projects') {
-      // App shelves from src/config/cak3d.ts, in two arcs left and right of the
-      // portal path (portals sit on the z axis)
+      // App shelves from src/config/cak3d.ts, in two arcs of five left and right
+      // of the portal path. Portals sit on the z axis at distance 18; the outer
+      // shelves at +/-60 deg (x = +/-5.5, z = +/-9.5) leave a ~7 unit walkway to them.
       const shelfRadius = 11;
-      const arc = [-Math.PI / 6, 0, Math.PI / 6];
+      const step = Math.PI / 6;
+      const arc = [-2 * step, -step, 0, step, 2 * step];
       const angles = [...arc, ...arc.map((a) => a + Math.PI)];
       workshopShelves.slice(0, angles.length).forEach((app, index) => {
         const angle = angles[index];
