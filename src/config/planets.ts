@@ -64,7 +64,7 @@ export const planets: Record<string, PlanetConfig> = {
     lightColor: 0xaaaaff,
     lightIntensity: 0.9,
     fogDensity: 0.012,
-    description: 'Bots, servers and apps. Press E at a shelf to open it.',
+    description: 'Bots, servers and the shop app. Press E at a shelf to open it.',
   },
   projects: {
     name: 'Workshop',
@@ -75,7 +75,7 @@ export const planets: Record<string, PlanetConfig> = {
     lightColor: 0xffaa66,
     lightIntensity: 1.1,
     fogDensity: 0.009,
-    description: 'Stuff I made. Press E at a shelf to open it.',
+    description: 'Stuff I made: apps, RF builds and 3D worlds. Press E at a shelf to open it.',
   },
 };
 
