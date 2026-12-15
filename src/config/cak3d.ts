@@ -121,7 +121,7 @@ export const storySlides: { title: string; text: string }[] = [
   },
   {
     title: 'The App Hub',
-    text: 'These days I build apps. Web, Android, desktop, Pi: they all live on one hub at cak3dcreations.vercel.app, with install and flash pages for each build.',
+    text: 'These days I build apps. Web, Android, desktop, Pi: they all live on one hub at cak3dcreations.vercel.app, with install and flash pages for each build. Newest up there: AlarmMEing, CAK3D360 and CAK3D Build.',
   },
   {
     title: 'The RF Bench',
